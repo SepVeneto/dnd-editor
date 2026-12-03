@@ -17,6 +17,7 @@
       :model-value="getSchemaValue(form, config.key) ?? null"
       :config="config"
       :data="form"
+      :node="node"
       @update:model-value="updateData(config.key, $event)"
     />
   </ElFormItem>
@@ -26,12 +27,14 @@
     :key="item.key"
     :config="item"
     :form="form"
+    :node="node"
     @change="emit('change')"
   />
 </template>
 
 <script lang="ts" setup>
 import type { SchemaItem } from '@sepveneto/dnde-core/class'
+import type { Node } from '@sepveneto/dnde-core/class'
 import { QuestionFilled } from '@element-plus/icons-vue'
 import { ElFormItem, ElIcon, ElTooltip } from 'element-plus'
 import { computed } from 'vue'
@@ -41,6 +44,7 @@ import ConfigRender from './ConfigRender.vue'
 const props = defineProps<{
   config: SchemaItem
   form: Record<string, any>
+  node?: Node
 }>()
 const emit = defineEmits(['change'])
 

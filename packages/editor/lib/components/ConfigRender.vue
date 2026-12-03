@@ -82,6 +82,7 @@
     v-else-if="config.type === 'custom'"
     v-model="model"
     :config="config"
+    :node="node"
     scope="config"
     :type="`${config.name}.config`"
     :data="data"
@@ -95,13 +96,18 @@
 
 <script lang="ts" setup>
 import type { SchemaItem } from '@sepveneto/dnde-core/class'
+import type { Node } from '@sepveneto/dnde-core/class'
 import { computed, inject } from 'vue'
 import { EditorKey, loadFromRemote } from '@/utils'
 import ColorPicker from './ColorPicker.vue'
 import StyleNumber from './StyleNumber.vue'
 import { ElCheckbox, ElDatePicker, ElInput, ElInputNumber, ElOption, ElRadio, ElRadioButton, ElRadioGroup, ElSelect, ElSwitch } from 'element-plus'
 
-defineProps<{ data: Record<string, any>, config: SchemaItem }>()
+defineProps<{
+  data: Record<string, any>
+  config: SchemaItem
+  node?: Node
+}>()
 const model = defineModel<any>({ required: true })
 
 const RemoteRender = loadFromRemote('widgets', 'remote')

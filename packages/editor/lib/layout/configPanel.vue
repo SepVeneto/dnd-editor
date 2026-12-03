@@ -26,6 +26,7 @@
             :key="editor.selectedNode.wid"
             v-model="editor.selectedNode.data"
             :list="propSchema"
+            :node="editor.selectedNode"
           />
         </ElScrollbar>
       </ElTabPane>
@@ -43,6 +44,7 @@
             :key="editor.selectedNode.wid"
             v-model="editor.selectedNode.style"
             :list="styleSchema"
+            :node="editor.selectedNode"
           />
         </ElScrollbar>
       </ElTabPane>
@@ -66,6 +68,7 @@
               :ref="(ref: any) => updateRef(ref, panel.wid)"
               v-model="panel.data"
               :list="panel.widget.props"
+              :node="panel"
             />
           </ElScrollbar>
         </ElTabPane>
