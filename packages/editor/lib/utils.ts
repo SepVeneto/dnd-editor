@@ -5,11 +5,11 @@ import {
   Loading as IconLoading,
 } from '@element-plus/icons-vue'
 import { createInstance } from '@module-federation/enhanced/runtime'
-import popperCss from './styles/popper.scss?inline'
 import debug from 'debug'
 import * as ElementPlus from 'element-plus'
 import * as Vue from 'vue'
 import { createVNode, defineAsyncComponent, h, render } from 'vue'
+import popperCss from './styles/popper.scss?inline'
 
 const { ElConfigProvider, ElIcon, ElTooltip } = ElementPlus
 
@@ -47,7 +47,7 @@ export function initMf(url: string) {
     // 代价是这些组件的弹层会带 `mpd-` 前缀，而 teleport 到 document.body 的弹层拿不到
     // shadow DOM 里的样式 —— 这部分由 injectPopperStyles() 投放到 light DOM 的主题样式兜底。
     shared: {
-      vue: {
+      'vue': {
         // 按实际加载到的那份 vue 声明版本：写死字符串在升级依赖后会与真实实例不一致，
         // 版本差异（宿主/生产者）交给模块联邦自己判断
         version: Vue.version,
@@ -175,6 +175,12 @@ export function normalizeStyle(customStyle: Record<string, any>, mode: 'grid' | 
   if (typeof image === 'string' && image.startsWith('url(')) {
     style.backgroundSize = '100%'
     style.backgroundRepeat = 'no-repeat'
+  }
+  // 防止background重置子属性
+  if (style.backgroundColor !== undefined) {
+    const backgroundColor = style.backgroundColor
+    delete style.backgroundColor
+    style.backgroundColor = backgroundColor
   }
 
   if (mode === 'free') {
