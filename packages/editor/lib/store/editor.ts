@@ -20,6 +20,7 @@ import { defineStore } from 'pinia'
 import { computed, customRef, ref, shallowRef, watchEffect } from 'vue'
 import { applySchemaDefaults } from '@/schemaPath'
 import { createDebug, removePopper } from '@/utils'
+import { applyDefaultWidgetStyle } from '@/widgetStyle'
 import { useApp } from './app'
 import { toReactiveNode } from './reactiveNode'
 import { applyWidgetAgentUpdate } from './widgetAgent'
@@ -83,7 +84,7 @@ class WidgetPlugin {
 export const CONFIG_PANEL_SHOW_KEY = 'isShow'
 
 export interface ConfigPluginContext {
-  addNode: (node: Node, pNode?: Node, manual?: boolean) => Node
+  addNode: (node: Node, pNode?: Node, manual?: boolean, applyCreationStyle?: boolean) => Node
   removeNode: (node: Node) => void
   rootNode: () => Node
   resetActivePane: (wid: string) => void
@@ -169,7 +170,7 @@ class ConfigPlugin {
       style: JSON.parse(JSON.stringify(instance.defaultStyle ?? {})),
     })
     // 注册进 nodeMap 以便通过 wid 定位/选中，但不进入页面拖拽列表（manual = false）
-    const registeredNode = this.ctx.addNode(node, root, false)
+    const registeredNode = this.ctx.addNode(node, root, false, false)
 
     this.list.push(registeredNode)
     return registeredNode
@@ -214,7 +215,7 @@ class ConfigPlugin {
       Object.assign(data, incoming)
       root.data[key] = data
       panel.data = data
-      this.ctx.addNode(panel, root, false)
+      this.ctx.addNode(panel, root, false, false)
     }
   }
 
@@ -350,11 +351,13 @@ export const useEditor = defineStore('editor', () => {
 
   }
 
-  function addNode(node: Node, pNode: Node = rootNode.value as Node, manual = false) {
+  function addNode(node: Node, pNode: Node = rootNode.value as Node, manual = false, applyCreationStyle = true) {
     // addNode 的返回值会被业务侧直接修改（例如 Agent 创建金刚区后写 node.data），
     // 必须返回和文档树同一份响应式代理；返回原始 Node 会绕过 Vue 的依赖追踪。
     applySchemaDefaults(node.data, node.widget.props)
     applySchemaDefaults(node.style as Record<string, any>, node.widget.style)
+    if (applyCreationStyle)
+      applyDefaultWidgetStyle(node.style)
     const registeredNode = toReactiveNode(node)
     registeredNode.parent = pNode
     setNodeLevel(registeredNode, pNode.level + 1)
@@ -688,7 +691,7 @@ export const useEditor = defineStore('editor', () => {
         style,
         list: [],
       }
-      const node = addNode(new Node(widget, info), parent, true)
+      const node = addNode(new Node(widget, info), parent, true, false)
       if (list && list.length > 0) {
         createNodes(list, node)
       }

@@ -380,7 +380,7 @@ const baseWidgets: IWidget[] = [
   }),
   widget.columnContainer({
     icon: 'column',
-    defaultStyle: { width: 375, height: 100 },
+    defaultStyle: { height: 100 },
     attributes: [
       schema.input({
         label: '标题',
