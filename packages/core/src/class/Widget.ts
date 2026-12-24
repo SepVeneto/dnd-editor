@@ -61,6 +61,37 @@ export interface SchemaItemCustom extends SchemaItemBase {
 interface SchemaItemStyleNumber extends SchemaItemBase {
   type: 'styleNumber'
 }
+export interface SpacingPreset {
+  label: string
+  value: number
+}
+interface SpacingBaseAttrs {
+  /** 最小值，默认 0 */
+  min?: number
+  /** 最大值，默认 999 */
+  max?: number
+  /** 步进值，默认 1 */
+  step?: number
+  /** 数值单位，默认 px */
+  unit?: string
+  /** 是否禁用编辑 */
+  disabled?: boolean
+  /** 是否在顶部显示分割线，用于与上一个间距配置项拼接 */
+  divider?: boolean
+}
+export interface MarginSpacingAttrs extends SpacingBaseAttrs {
+  /** 左右留白的快捷预设，默认「无 / 小 / 中 / 大」，末尾会自动追加「自定义」 */
+  presets?: SpacingPreset[]
+}
+export type PaddingSpacingAttrs = SpacingBaseAttrs
+interface SchemaItemMarginSpacing extends SchemaItemBase {
+  type: 'marginSpacing'
+  attrs?: MarginSpacingAttrs
+}
+interface SchemaItemPaddingSpacing extends SchemaItemBase {
+  type: 'paddingSpacing'
+  attrs?: PaddingSpacingAttrs
+}
 interface SchemaItemRadio extends SchemaItemBase {
   type: 'radio'
   attrs?: RadioGroupProps
@@ -80,6 +111,8 @@ export type SchemaItem = SchemaItemInput
   | SchemaItemSwitch
   | SchemaItemCustom
   | SchemaItemStyleNumber
+  | SchemaItemMarginSpacing
+  | SchemaItemPaddingSpacing
   | SchemaItemRadio
   | SchemaItemRadioButton
   | SchemaItemDatetimePicker

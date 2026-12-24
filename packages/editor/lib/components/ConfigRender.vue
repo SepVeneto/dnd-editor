@@ -51,6 +51,18 @@
     v-model="model"
   />
 
+  <MarginSpacing
+    v-else-if="config.type === 'marginSpacing'"
+    v-model="model"
+    v-bind="config.attrs"
+  />
+
+  <PaddingSpacing
+    v-else-if="config.type === 'paddingSpacing'"
+    v-model="model"
+    v-bind="config.attrs"
+  />
+
   <ElSwitch
     v-else-if="config.type === 'switch'"
     v-model="model"
@@ -95,13 +107,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { SchemaItem } from '@sepveneto/dnde-core/class'
-import type { Node } from '@sepveneto/dnde-core/class'
+import type { Node, SchemaItem } from '@sepveneto/dnde-core/class'
+import { ElCheckbox, ElDatePicker, ElInput, ElInputNumber, ElOption, ElRadio, ElRadioButton, ElRadioGroup, ElSelect, ElSwitch } from 'element-plus'
 import { computed, inject } from 'vue'
 import { EditorKey, loadFromRemote } from '@/utils'
 import ColorPicker from './ColorPicker.vue'
+import MarginSpacing from './MarginSpacing.vue'
+import PaddingSpacing from './PaddingSpacing.vue'
 import StyleNumber from './StyleNumber.vue'
-import { ElCheckbox, ElDatePicker, ElInput, ElInputNumber, ElOption, ElRadio, ElRadioButton, ElRadioGroup, ElSelect, ElSwitch } from 'element-plus'
 
 defineProps<{
   data: Record<string, any>

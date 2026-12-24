@@ -52,6 +52,28 @@ const registry = {
 }
 
 describe('capability catalog', () => {
+  it('exposes marginSpacing and paddingSpacing style fields as string', () => {
+    const catalog = createCapabilityCatalog([{
+      _name: '卡片',
+      _view: 'card',
+      schema: {
+        style: [
+          { type: 'marginSpacing', label: '外边距', key: 'margin' },
+          { type: 'paddingSpacing', label: '内边距', key: 'padding' },
+        ],
+      },
+    }])
+
+    expect(findFieldCapability(catalog.widgets[0], 'margin')).toMatchObject({
+      valueType: 'string',
+      scope: 'style',
+    })
+    expect(findFieldCapability(catalog.widgets[0], 'padding')).toMatchObject({
+      valueType: 'string',
+      scope: 'style',
+    })
+  })
+
   it('derives standard fields and excludes custom form data', () => {
     const catalog = createCapabilityCatalog([jgq], registry)
     const capability = catalog.widgets[0]

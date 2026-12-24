@@ -11,7 +11,7 @@ import type {
   SwitchProps,
 } from 'element-plus'
 import type { FieldScope } from '@/capability'
-import type { Option, RadioButtonOption, RadioOption, SchemaItem, SchemaItemCustom } from '@/class'
+import type { MarginSpacingAttrs, Option, PaddingSpacingAttrs, RadioButtonOption, RadioOption, SchemaItem, SchemaItemCustom } from '@/class'
 import { likeArray } from '@/utils'
 
 interface BaseConfig {
@@ -27,6 +27,8 @@ interface BaseConfig {
   required?: boolean | string
   rules?: SchemaItem['rules']
 }
+
+type SpacingConfig = Omit<BaseConfig, 'label' | 'key' | 'formItem'>
 
 export const schema = {
   _create(type: any, config: BaseConfig & { attrs?: any, options?: any, link?: any }): SchemaItem {
@@ -94,6 +96,28 @@ export const schema = {
     config: BaseConfig,
   ): SchemaItem {
     return this._create('styleNumber', config)
+  },
+
+  marginSpacing(
+    config: SpacingConfig & { attrs?: MarginSpacingAttrs } = {},
+  ): SchemaItem {
+    return this._create('marginSpacing', {
+      ...config,
+      label: '',
+      key: 'margin',
+      formItem: { labelWidth: '0px' },
+    })
+  },
+
+  paddingSpacing(
+    config: SpacingConfig & { attrs?: PaddingSpacingAttrs } = {},
+  ): SchemaItem {
+    return this._create('paddingSpacing', {
+      ...config,
+      label: '',
+      key: 'padding',
+      formItem: { labelWidth: '0px' },
+    })
   },
 
   topbar(config: BaseConfig & { attrs?: RadioProps, options?: RadioOption[], link?: Record<string, SchemaItem[]> }): SchemaItem {

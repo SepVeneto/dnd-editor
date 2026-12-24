@@ -93,6 +93,8 @@ function fieldFromSchema(item: SchemaItem, scope: FieldScope): WidgetFieldCapabi
     case 'input':
     case 'colorPicker':
     case 'datetimePicker':
+    case 'marginSpacing':
+    case 'paddingSpacing':
       valueType = 'string'
       break
     case 'number':

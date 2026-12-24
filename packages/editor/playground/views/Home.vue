@@ -392,6 +392,8 @@ const baseWidgets: IWidget[] = [
         label: '高度',
         key: 'height',
       }),
+      schema.paddingSpacing(),
+      schema.marginSpacing(),
     ],
   }),
   widget.create({

@@ -10,6 +10,40 @@ describe('schema', () => {
     expect(schema.time({ label: '时间', key: 'time' })).toMatchObject({ type: 'datetimePicker' })
     expect(schema.color({ label: '颜色', key: 'color' })).toMatchObject({ type: 'colorPicker' })
     expect(schema.styleNumber({ label: '宽度', key: 'width' })).toMatchObject({ type: 'styleNumber' })
+    expect(schema.marginSpacing({})).toMatchObject({
+      type: 'marginSpacing',
+      label: '',
+      key: 'margin',
+      formItem: { labelWidth: '0px' },
+    })
+    expect(schema.paddingSpacing({})).toMatchObject({
+      type: 'paddingSpacing',
+      label: '',
+      key: 'padding',
+      formItem: { labelWidth: '0px' },
+    })
+  })
+
+  it('marginSpacing 透传预设，paddingSpacing 透传公共属性', () => {
+    const presets = [{ label: '小', value: 4 }]
+    expect(schema.marginSpacing({
+      attrs: { presets, min: 0, max: 64 },
+    })).toMatchObject({
+      type: 'marginSpacing',
+      label: '',
+      key: 'margin',
+      formItem: { labelWidth: '0px' },
+      attrs: { presets, min: 0, max: 64 },
+    })
+    expect(schema.paddingSpacing({
+      attrs: { unit: 'rem', divider: true },
+    })).toMatchObject({
+      type: 'paddingSpacing',
+      label: '',
+      key: 'padding',
+      formItem: { labelWidth: '0px' },
+      attrs: { unit: 'rem', divider: true },
+    })
   })
 
   it('select / radio / radioButton 会带上 options 与 link', () => {

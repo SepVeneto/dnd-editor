@@ -49,8 +49,36 @@ const input = schema.input({
 | schema.time | 时间选择器 |
 | schema.color | 颜色选择器 |
 | schema.styleNumber | 样式数字输入框，可切换「自适应 / 自定义」 |
+| schema.marginSpacing | 外边距配置：含「模块间距」与「左右留白（快捷预设）」 |
+| schema.paddingSpacing | 内边距配置：含「内容内边距（四边统一 + 内容预览）」 |
 | schema.custom | 自定义类型，需要生产者提供对应的配置组件 |
 | schema.topbar | 标记该项为顶部导航栏开关，供页面根节点使用 |
+
+## 内边距 / 外边距
+
+`schema.marginSpacing` 与 `schema.paddingSpacing` 是面向不熟悉 CSS 的运营人员的两个独立 schema 配置项：
+
+- **`schema.marginSpacing`**：`模块间距` 提供「与上一个模块」（`margin-top`）和「与下一个模块」（`margin-bottom`）两个独立数值，支持负值（范围 `-max` ~ `max`）；`左右留白` 通过快捷设置「无 / 小 / 中 / 大 / 自定义」成对设置 `margin-left` 与 `margin-right`，右上角徽标显示当前档位。
+- **`schema.paddingSpacing`**：`内容内边距` 提供「四边统一」开关和内容预览，预览中可直接编辑上、右、下、左四边数值；开启统一时修改任意一边会同步其余三边。
+
+配置值以 CSS 简写字符串保存（如 `8px`、`8px 16px`），可直接作为节点样式生效。
+
+```ts
+const margin = schema.marginSpacing({
+  attrs: {
+    // 可选，覆盖默认预设；未传时为 无 0 / 小 8 / 中 16 / 大 24，末尾自动追加「自定义」
+    presets: [
+      { label: '小', value: 8 },
+      { label: '中', value: 16 },
+      { label: '大', value: 24 },
+    ],
+  },
+})
+
+const padding = schema.paddingSpacing()
+```
+
+它们是普通的 schema 配置项，直接放进组件的 `attributes` 或 `stylesheet` 即可，不需要单独注册面板。`label`、`key` 和 `formItem.labelWidth` 由内部固定：`label` 为空字符串，`key` 分别为 `margin` 与 `padding`，`labelWidth` 为 `0px`，调用方无需也不能覆盖。两者共同支持 `min`（默认 `0`）、`max`（默认 `999`）、`step`（默认 `1`）、`unit`（默认 `px`）、`disabled` 和 `divider`（在顶部显示分割线，便于与上一个配置项拼接）；`marginSpacing` 额外支持 `presets`。
 
 ## 自定义类型
 
@@ -144,6 +172,31 @@ interface SchemaItemSwitch extends SchemaItemBase { type: 'switch', attrs?: Swit
 interface SchemaItemDatetimePicker extends SchemaItemBase { type: 'datetimePicker', attrs?: DatePickerProps }
 interface SchemaItemColorPicker extends SchemaItemBase { type: 'colorPicker', attrs?: ColorPickerProps }
 interface SchemaItemStyleNumber extends SchemaItemBase { type: 'styleNumber' }
+interface SpacingPreset {
+  label: string
+  value: number
+}
+interface SpacingBaseAttrs {
+  min?: number
+  max?: number
+  step?: number
+  unit?: string
+  disabled?: boolean
+  divider?: boolean
+}
+interface MarginSpacingAttrs extends SpacingBaseAttrs {
+  /** 快捷预设，默认 无 0 / 小 8 / 中 16 / 大 24 */
+  presets?: SpacingPreset[]
+}
+type PaddingSpacingAttrs = SpacingBaseAttrs
+interface SchemaItemMarginSpacing extends SchemaItemBase {
+  type: 'marginSpacing'
+  attrs?: MarginSpacingAttrs
+}
+interface SchemaItemPaddingSpacing extends SchemaItemBase {
+  type: 'paddingSpacing'
+  attrs?: PaddingSpacingAttrs
+}
 interface SchemaItemSelect extends SchemaItemBase {
   type: 'select'
   options?: Option[]
@@ -179,5 +232,7 @@ type SchemaItem = SchemaItemInput
   | SchemaItemDatetimePicker
   | SchemaItemColorPicker
   | SchemaItemStyleNumber
+  | SchemaItemMarginSpacing
+  | SchemaItemPaddingSpacing
   | SchemaItemCustom
 ```
